@@ -1,11 +1,7 @@
-@extends('layouts.main')
+<x-layouts.main-layout title="Write AI" main-class="pt-24 pb-section-gap max-w-container-max mx-auto px-gutter grid grid-cols-1 md:grid-cols-12
+    gap-8">
 
-
-@section('main-class',
-    'pt-24 pb-section-gap max-w-container-max mx-auto px-gutter grid grid-cols-1 md:grid-cols-12
-    gap-8')
-
-    @push('styles')
+    <x-slot:style>
         <style>
             .material-symbols-outlined {
                 font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
@@ -17,8 +13,9 @@
                 color: #1a1c1c;
             }
         </style>
-    @endpush
-@section('content')
+    </x-slot:style>
+
+
     <aside class="hidden md:block md:col-span-2 space-y-8">
         <div class="space-y-4">
             <h3 class="font-ui-label text-ui-label uppercase tracking-widest text-secondary font-bold">Discover</h3>
@@ -176,12 +173,12 @@
 
 
     </aside>
-@endsection
 
-@section('nav')
 
-    @parent
-    <a class="text-on-surface-variant font-medium font-ui-label text-ui-label hover:text-primary transition-colors duration-200"
-        href="#">FAQ</a>
+    @section('nav')
+        @parent
+        <a class="text-on-surface-variant font-medium font-ui-label text-ui-label hover:text-primary transition-colors duration-200"
+            href="#">FAQ</a>
+    @endsection
 
-@endsection
+</x-layouts.main-layout>
