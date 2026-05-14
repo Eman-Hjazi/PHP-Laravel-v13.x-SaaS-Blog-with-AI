@@ -164,8 +164,16 @@
     <aside class="hidden lg:block lg:col-span-3 space-y-12">
 
         @include('asides.trending')
-        @include('asides.follow-authors')
-        @include('asides.newsletter')
+        <x-recommended-authors title="Follow our Authors" count="5" />
+        <x-widgets.newsletter title="The Sunday Edition">
+            <p>Enter your email .</p>
+            <x-slot:helper>
+                <p class="text-on-surface-variant font-metadata text-metadata">We care about your privacy. Unsubscribe
+                    anytime.</p>
+            </x-slot:helper>
+
+        </x-widgets.newsletter>
+
 
     </aside>
 @endsection
