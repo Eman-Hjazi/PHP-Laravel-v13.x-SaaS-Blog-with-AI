@@ -17,7 +17,11 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('avatar')->nullable();
             $table->rememberToken();
+            $table->string('timezone')->default('UTC');
+            $table->string('username')->unique();
+            $table->enum('status', ['active', 'inactive','suspended'])->default('active');
             $table->timestamps();
         });
 
