@@ -1,4 +1,4 @@
-<x-layouts.main-layout title="Write AI" main-class="pt-24 pb-section-gap max-w-container-max mx-auto px-gutter grid grid-cols-1 md:grid-cols-12
+<x-layout title="Write AI" main-class="pt-24 pb-section-gap max-w-container-max mx-auto px-gutter grid grid-cols-1 md:grid-cols-12
     gap-8">
 
     <x-slot:style>
@@ -181,4 +181,4 @@
             href="#">FAQ</a>
     @endsection
 
-</x-layouts.main-layout>
+</x-layout>
