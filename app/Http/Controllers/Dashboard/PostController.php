@@ -2,27 +2,36 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Actions\FileUpload;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PostRequest;
 use App\Models\Post;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class PostController extends Controller
 {
+    public function __construct(protected FileUpload $fileUpload) {}
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
-        $status = $request->query('status','published');
-        $status_options=array_map(function($value) {
-            return ['name'=>ucfirst($value),'count'=>Post::query()->where('status', $value)->count()];
+        $status = $request->query('status', 'published');
+        $status_options = array_map(function ($value) {
+            return ['name' => ucfirst($value), 'count' => Post::query()->where('status', $value)->count()];
         }, [
             'published',
             'draft',
             'archived'
         ]);
-        $posts = Post::where('status', $status)->latest()->get();
-        return view('dashboard.posts.index', compact('posts','status_options','status'));
+        $posts = Post::query()
+        ->where('status', $status)
+        ->where('user_id', 1)
+        ->latest()
+        ->get();
+        return view('dashboard.posts.index', compact('posts', 'status_options', 'status'));
     }
 
     /**
@@ -38,15 +47,17 @@ class PostController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(PostRequest $request)
     {
-        $request->merge([
+        $clean = $request->validated();
+        $data=array_merge($clean, [
             'user_id' => 1,
             'slug' => str()->slug($request->title),
-            'status'=> 'published'
+            'status' => 'published',
+            'cover_image' => $this->fileUpload->handle('cover', 'covers'),
         ]);
-        $post=Post::create($request->all());
-        return redirect()->route('dashboard.posts.index', ['status'=>$post->status]);
+        $post = Post::create($data);
+        return redirect()->route('dashboard.posts.index')->with('status', 'New post created successfully');
     }
 
     /**
@@ -54,7 +65,7 @@ class PostController extends Controller
      */
     public function show(string $id)
     {
-        $post=Post::findOrFail($id);
+        $post = Post::findOrFail($id);
         return view('dashboard.posts.show', compact('post'));
     }
 
@@ -63,17 +74,27 @@ class PostController extends Controller
      */
     public function edit(string $id)
     {
-        $post =Post::findOrFail($id);
+        $post = Post::findOrFail($id);
         return view('dashboard.posts.edit', compact('post'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(PostRequest $request, Post $post)
     {
-        Post::findOrFail($id)->update($request->all());
-        return redirect()->route('dashboard.posts.index', ['status'=>$request->query('status','published')]);
+        $oldImage = $post->cover_image;
+
+        $clean = $request->validated();
+        if ($request->hasFile('cover')) {
+            $clean['cover_image'] = $this->fileUpload->handle('cover', 'covers');
+        }
+        $post->update($clean);
+
+        if ($request->hasFile('cover') && $oldImage) {
+            Storage::disk('public')->delete($oldImage);
+        }
+        return redirect()->route('dashboard.posts.index', ['status' => $post->status]);
     }
 
     /**
@@ -81,7 +102,11 @@ class PostController extends Controller
      */
     public function destroy(string $id)
     {
-        Post::destroy($id);
-        return redirect()->route('dashboard.posts.index', ['status'=>'published']);
+        $post = Post::findOrFail($id);
+        $post->delete();
+        if ($post->cover_image) {
+            Storage::disk('public')->delete($post->cover_image);
+        }
+        return redirect()->route('dashboard.posts.index', ['status' => 'published']);
     }
 }
