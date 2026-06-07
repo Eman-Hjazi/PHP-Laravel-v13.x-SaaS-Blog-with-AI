@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\PostRequest;
 use App\Models\Post;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -28,7 +29,7 @@ class PostController extends Controller
         ]);
         $posts = Post::query()
         ->where('status', $status)
-        ->where('user_id', 1)
+        ->where('user_id', Auth::id()) // or $request->user()->id
         ->latest()
         ->get();
         return view('dashboard.posts.index', compact('posts', 'status_options', 'status'));
@@ -51,7 +52,7 @@ class PostController extends Controller
     {
         $clean = $request->validated();
         $data=array_merge($clean, [
-            'user_id' => 1,
+            'user_id' => Auth::id(),
             'slug' => str()->slug($request->title),
             'status' => 'published',
             'cover_image' => $this->fileUpload->handle('cover', 'covers'),
