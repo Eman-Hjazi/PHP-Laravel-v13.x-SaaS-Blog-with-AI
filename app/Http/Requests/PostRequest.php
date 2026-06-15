@@ -40,6 +40,7 @@ class PostRequest extends FormRequest
                 'max:1024'
 
             ],
+            'tags' => ['nullable', 'string'],
         ];
     }
 

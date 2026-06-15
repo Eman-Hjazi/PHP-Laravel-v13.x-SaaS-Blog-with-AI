@@ -135,6 +135,7 @@
         }
     </script>
     {{$style??''}}
+    {{$headScripts??''}}
 
 </head>
 

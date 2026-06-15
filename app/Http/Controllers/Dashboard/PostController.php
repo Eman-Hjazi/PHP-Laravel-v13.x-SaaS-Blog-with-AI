@@ -3,17 +3,19 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Actions\FileUpload;
+use App\Actions\SyncPostTags;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PostRequest;
 use App\Models\Post;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PostController extends Controller
 {
-    public function __construct(protected FileUpload $fileUpload) {}
+    public function __construct(protected FileUpload $fileUpload, protected SyncPostTags $syncPostTags) {}
     /**
      * Display a listing of the resource.
      */
@@ -27,11 +29,14 @@ class PostController extends Controller
             'draft',
             'archived'
         ]);
-        $posts = Post::query()
-        ->where('status', $status)
-        ->where('user_id', Auth::id()) // or $request->user()->id
-        ->latest()
-        ->get();
+        $user = Auth::user();
+        $posts = $user->posts()
+            ->with('category')
+            ->withCount('comments')
+            ->where('status', $status)
+            ->where('user_id', Auth::id()) // or $request->user()->id
+            ->latest()
+            ->get();
         return view('dashboard.posts.index', compact('posts', 'status_options', 'status'));
     }
 
@@ -51,13 +56,23 @@ class PostController extends Controller
     public function store(PostRequest $request)
     {
         $clean = $request->validated();
-        $data=array_merge($clean, [
+        $data = array_merge($clean, [
             'user_id' => Auth::id(),
             'slug' => str()->slug($request->title),
             'status' => 'published',
             'cover_image' => $this->fileUpload->handle('cover', 'covers'),
         ]);
-        $post = Post::create($data);
+        DB::beginTransaction();
+        try {
+
+            $post = Post::create($data);
+            //create tags and associated with post
+            $this->syncPostTags->handle($post, $clean['tags'] ?? '');
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->withErrors(['error' => 'Failed to create post: ' . $e->getMessage()]);
+        }
         return redirect()->route('dashboard.posts.index')->with('status', 'New post created successfully');
     }
 
@@ -87,14 +102,24 @@ class PostController extends Controller
         $oldImage = $post->cover_image;
 
         $clean = $request->validated();
+
         if ($request->hasFile('cover')) {
             $clean['cover_image'] = $this->fileUpload->handle('cover', 'covers');
         }
-        $post->update($clean);
+
+        try {
+            DB::transaction(function () use ($post, $clean) {
+                $post->update($clean);
+                $this->syncPostTags->handle($post, $clean['tags'] ?? '');
+            });
+        } catch (\Throwable $e) {
+            return back()->withErrors(['error' => 'Failed to update post: ' . $e->getMessage()]);
+        }
 
         if ($request->hasFile('cover') && $oldImage) {
             Storage::disk('public')->delete($oldImage);
         }
+
         return redirect()->route('dashboard.posts.index', ['status' => $post->status]);
     }
 

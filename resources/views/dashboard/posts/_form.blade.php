@@ -1,3 +1,9 @@
+<x-slot:head-scripts>
+    <script src="https://cdn.tiny.cloud/1/kizh28rc1pthrgkfdtn37vwmdfhbz1w5e3700s7ln08olrtq/tinymce/8/tinymce.min.js"
+        referrerpolicy="origin" crossorigin="anonymous"></script>
+
+
+</x-slot:head-scripts>
 <form action="{{ $action ?? route('dashboard.posts.store') }}" method="POST" class="flex-1 flex flex-col gap-12"
     enctype="multipart/form-data">
     @csrf
@@ -69,7 +75,7 @@
                         has room to breathe and every idea has the weight it deserves.</p>
                 </div>
                 --}}
-                <textarea name="content"
+                <textarea name="content" id="content"
                     class="w-full h-[200px] bg-transparent border-none focus:ring-0 font-body-lg text-body-lg text-on-surface leading-relaxed placeholder:text-surface-variant resize-none "
                     oninput='this.style.height = "";this.style.height = this.scrollHeight + "px"' placeholder="Type your story..."
                     rows="9">{{ old('content', $post->content) }}</textarea>
@@ -109,16 +115,15 @@
                 <section>
                     <h3 class="font-ui-label text-ui-label text-on-surface mb-4 uppercase tracking-wider">Tags</h3>
                     <div class="flex flex-wrap gap-2 mb-3">
-                        <span
-                            class="bg-primary-fixed text-on-primary-fixed px-3 py-1 rounded-full font-metadata text-metadata flex items-center gap-1">
-                            Minimalism <span class="material-symbols-outlined text-[14px] cursor-pointer">close</span>
-                        </span>
-                        <span
-                            class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full font-metadata text-metadata flex items-center gap-1">
-                            Writing <span class="material-symbols-outlined text-[14px] cursor-pointer">close</span>
-                        </span>
+                        @foreach ($post->tags as $tag)
+                            <span
+                                class="bg-primary-fixed text-on-primary-fixed px-3 py-1 rounded-full font-metadata text-metadata flex items-center gap-1">
+                                {{ $tag->name }}
+                            </span>
+                        @endforeach
+
                     </div>
-                    <input
+                    <input name="tags" value="{{ old('tags', $post->tags->pluck('name')->implode(',')) }}"
                         class="w-full bg-white border border-outline-variant rounded-lg px-4 py-2 font-metadata text-metadata focus:ring-1 focus:ring-primary focus:border-primary transition-all"
                         placeholder="Add tag..." type="text" />
                 </section>
@@ -158,3 +163,27 @@
 
     </main>
 </form>
+
+<script>
+  tinymce.init({
+    selector: '#content',
+    plugins: [
+      // Core editing features
+      'anchor', 'autolink', 'charmap', 'codesample', 'emoticons', 'link', 'lists', 'media', 'searchreplace', 'table', 'visualblocks', 'wordcount',
+      // Premium features
+      'checklist', 'mediaembed', 'casechange', 'formatpainter', 'pageembed', 'a11ychecker', 'tinymcespellchecker', 'permanentpen', 'powerpaste', 'advtable', 'advcode', 'advtemplate', 'tinymceai', 'uploadcare', 'mentions', 'tinycomments', 'tableofcontents', 'footnotes', 'mergetags', 'autocorrect', 'typography', 'inlinecss', 'markdown','importword', 'exportword', 'exportpdf'
+    ],
+    toolbar: 'undo redo | tinymceai-chat tinymceai-quickactions tinymceai-review | blocks fontfamily fontsize | bold italic underline strikethrough | link media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography uploadcare | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat',
+    tinycomments_mode: 'embedded',
+    tinycomments_author: 'Author name',
+    mergetags_list: [
+      { value: 'First.Name', title: 'First Name' },
+      { value: 'Email', title: 'Email' },
+    ],
+    tinymceai_token_provider: async () => {
+      await fetch(`https://demo.api.tiny.cloud/1/kizh28rc1pthrgkfdtn37vwmdfhbz1w5e3700s7ln08olrtq/auth/random`, { method: "POST", credentials: "include" });
+      return { token: await fetch(`https://demo.api.tiny.cloud/1/kizh28rc1pthrgkfdtn37vwmdfhbz1w5e3700s7ln08olrtq/jwt/tinymceai`, { credentials: "include" }).then(r => r.text()) };
+    },
+    uploadcare_public_key: '21bc8d28ce8b1b9b20ca',
+  });
+</script>
