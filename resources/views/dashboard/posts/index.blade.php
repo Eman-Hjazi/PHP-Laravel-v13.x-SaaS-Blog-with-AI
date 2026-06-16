@@ -109,13 +109,13 @@
                                 <div class="flex-grow grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                                     <div class="md:col-span-6">
                                         <span class="text-metadata font-metadata text-primary mb-1 block">
-                                            {{$post->category->name}}
+                                            {{ $post->category->name }}
                                             • 8 min read</span>
                                         <h3
                                             class="font-headline-md text-[20px] leading-snug group-hover:text-primary transition-colors">
                                             {{ $post->title }}</h3>
                                         <p class="text-metadata font-metadata text-on-surface-variant mt-1">
-                                            published on {{ $post->created_at->format('M j, Y H:i') }}</p>
+                                            published on {{ $post->publish_time->format('M j, Y H:i') }}</p>
 
                                     </div>
                                     <div class="md:col-span-2 flex flex-col">
@@ -134,19 +134,50 @@
                                         </div>
                                     </div>
                                     <div class="md:col-span-2">
-                                        <span
-                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-50 text-green-700 text-[12px] font-bold border border-green-200">
-                                            <span class="h-1.5 w-1.5 rounded-full bg-green-600"></span>
-                                            {{ ucfirst($post->status) }}
-                                        </span>
+                                        @if ($post->deleted_at)
+                                            <span
+                                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-red-700 text-[12px] font-bold border border-red-200">
+                                                <span class="h-1.5 w-1.5 rounded-full bg-red-600"></span>
+                                                Deleted
+                                            </span>
+                                        @else
+                                            <span
+                                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-{{ $post->status->color() }}-50 text-{{ $post->status->color() }}-700 text-[12px] font-bold border border-{{ $post->status->color() }}-200">
+                                                <span
+                                                    class="h-1.5 w-1.5 rounded-full bg-{{ $post->status->color() }}-600"></span>
+                                                {{ ucfirst($post->status->label()) }}
+                                            </span>
+                                        @endif
                                     </div>
                                     <div
                                         class="md:col-span-2 flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <a href="{{ route('dashboard.posts.edit', $post) }}"
-                                            class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-primary rounded-lg transition-all"
-                                            title="Edit">
-                                            <span class="material-symbols-outlined" data-icon="edit">edit</span>
-                                        </a>
+                                        @if ($post->trashed())
+                                            <button
+                                                onclick="confirm('Are you sure you want to restore this post?') ? document.getElementById('restorepost{{ $post->id }}').submit() : null;"
+                                                class="p-2 text-on-surface-variant hover:bg-surface-container rounded-lg transition-all"
+                                                title="More">
+                                                <span class="material-symbols-outlined"
+                                                    data-icon="delete">refresh</span>
+                                            </button>
+                                            <form style="display: none;"
+                                                action="{{ route('dashboard.posts.restore', $post) }}" method="POST"
+                                                id="restorepost{{ $post->id }}">
+                                                @csrf
+                                                @method('PUT')
+                                                <button type="submit"
+                                                    class="p-2 text-on-surface-variant hover:bg-surface-container rounded-lg transition-all"
+                                                    title="Delete">
+                                                    <span class="material-symbols-outlined"
+                                                        data-icon="delete">delete</span>
+                                                </button>
+                                            </form>
+                                        @else
+                                            <a href="{{ route('dashboard.posts.edit', $post) }}"
+                                                class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-primary rounded-lg transition-all"
+                                                title="Edit">
+                                                <span class="material-symbols-outlined" data-icon="edit">edit</span>
+                                            </a>
+                                        @endif
                                         <button
                                             class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-primary rounded-lg transition-all"
                                             title="Analytics">
@@ -154,22 +185,23 @@
                                                 data-icon="bar_chart">bar_chart</span>
                                         </button>
                                         <button
-                                        onclick="confirm('Are you sure you want to delete this post?') ? document.getElementById('deletepost{{$post->id}}').submit() : null;"
+                                            onclick="confirm('Are you sure you want to delete this post?') ? document.getElementById('deletepost{{ $post->id }}').submit() : null;"
                                             class="p-2 text-on-surface-variant hover:bg-surface-container rounded-lg transition-all"
                                             title="More">
-                                            <span class="material-symbols-outlined"
-                                                data-icon="delete">delete</span>
+                                            <span class="material-symbols-outlined" data-icon="delete">delete</span>
                                         </button>
-                                       <form style="display: none;" action="{{route('dashboard.posts.destroy',$post)}}" method="POST" id="deletepost{{$post->id}}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit"
-                                            class="p-2 text-on-surface-variant hover:bg-surface-container rounded-lg transition-all"
-                                            title="Delete">
-                                            <span class="material-symbols-outlined"
-                                                data-icon="delete">delete</span>
-                                        </button>
-                                       </form>
+                                        <form style="display: none;"
+                                            action="{{ route('dashboard.posts.'.($post->trashed() ? 'force-delete' : 'destroy'), $post) }}" method="POST"
+                                            id="deletepost{{ $post->id }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                class="p-2 text-on-surface-variant hover:bg-surface-container rounded-lg transition-all"
+                                                title="Delete">
+                                                <span class="material-symbols-outlined"
+                                                    data-icon="delete">delete</span>
+                                            </button>
+                                        </form>
                                     </div>
                                 </div>
                             </div>

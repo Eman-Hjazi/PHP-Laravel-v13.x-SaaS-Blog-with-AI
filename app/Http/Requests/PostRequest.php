@@ -41,6 +41,11 @@ class PostRequest extends FormRequest
 
             ],
             'tags' => ['nullable', 'string'],
+            'published_at' => ['nullable', 'date', 'after_or_equal:today'],
+            'meta' => ['nullable', 'array'],
+            'meta.title' => ['nullable', 'string', 'max:255'],
+            'meta.description' => ['nullable', 'string', 'max:500'],
+            'meta.keywords' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -57,6 +62,9 @@ class PostRequest extends FormRequest
             'cover.mimetypes' => 'The cover must be a valid image format',
             'cover.dimensions' => 'The cover must be at least 600x600 pixels',
             'cover.max' => 'The cover must be less than 1MB',
+            'meta.title.max' => 'The meta title must be less than 255 characters',
+            'meta.description.max' => 'The meta description must be less than 500 characters',
+            'meta.keywords.max' => 'The meta keywords must be less than 255 characters',
         ];
     }
 
@@ -68,6 +76,9 @@ class PostRequest extends FormRequest
             'title' => 'Post Title',
             'content' => 'Post body',
             'cover' => 'Post cover image',
+            'meta.title' => 'Meta Title',
+            'meta.description' => 'Meta Description',
+            'meta.keywords' => 'Meta Keywords',
         ];
     }
 }

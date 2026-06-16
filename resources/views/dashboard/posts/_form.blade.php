@@ -84,6 +84,44 @@
                 @enderror
 
             </div>
+
+            <section>
+                <h3 class="font-ui-label text-ui-label text-on-surface mb-4 uppercase tracking-wider">Metadata</h3>
+                <div>
+
+                    <label class="block mb-2 font-metadata text-metadata text-secondary " for="meta_title">Meta
+                        Title</label>
+                    <input name="meta[title]" id="meta_title"
+                        value="{{ old('meta.title', $post->meta['title'] ?? '') }}"
+                        class="w-full bg-white border border-outline-variant rounded-lg px-4 py-2 font-metadata text-metadata focus:ring-1 focus:ring-primary focus:border-primary transition-all"
+                        placeholder="Enter a title for the meta tag..." type="text" />
+                    @error('meta.title')
+                            <p class="text-red-800 text-sm">{{ $message }}</p>
+                    @enderror
+
+                    <label class="block mb-2 font-metadata text-metadata text-secondary" for="meta_description">Meta
+                        Description</label>
+                    <textarea name="meta[description]" id="meta_description"
+                        class="w-full bg-white border border-outline-variant rounded-lg px-4 py-4 font-metadata text-metadata focus:ring-1 focus:ring-primary focus:border-primary transition-all resize-none"
+                        rows="3" placeholder="A brief summary of your post for SEO purposes...">{{ old('meta.description', $post->meta['description'] ?? '') }}</textarea>
+                    @error('meta.description')
+                            <p class="text-red-800 text-sm">{{ $message }}</p>
+                    @enderror
+
+                    <label class="block mb-2 font-metadata text-metadata text-secondary" for="meta_keywords">Meta
+                        Keywords</label>
+                    <input name="meta[keywords]" id="meta_keywords"
+                        value="{{ old('meta.keywords', $post->meta['keywords'] ?? '') }}"
+                        class="w-full bg-white border border-outline-variant rounded-lg px-6 py-2 mb-4 font-metadata text-metadata focus:ring-1 focus:ring-primary focus:border-primary transition-all"
+                        placeholder="Comma-separated keywords for SEO..." type="text" />
+                    @error('meta.keywords')
+                            <p class="text-red-800 text-sm">{{ $message }}</p>
+                    @enderror
+
+
+
+                </div>
+            </section>
             <button type="submit"
                 class="bg-primary text-on-primary px-6 py-3 rounded-lg font-ui-button text-ui-button hover:opacity-90 active:scale-95 transition-all">
                 Publish
@@ -111,6 +149,23 @@
                     @enderror
 
                 </section>
+
+                <section>
+                    <h3 class="font-ui-label text-ui-label text-on-surface mb-4 uppercase tracking-wider">Publish Time
+                    </h3>
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        <input type="datetime-local" name="published_at"
+                            value="{{ old('published_at', optional($post->published_at)->format('Y-m-d\TH:i')) }}"
+                            class="w-full bg-white border border-outline-variant rounded-lg px-4 py-2 font-metadata text-metadata focus:ring-1 focus:ring-primary focus:border-primary transition-all" />
+                        @error('published_at')
+                            @foreach ($errors->get('published_at') as $message)
+                                <p class="text-red-800 text-sm">{{ $message }}</p>
+                            @endforeach
+                        @enderror
+                    </div>
+
+                </section>
+
                 <!-- Tags -->
                 <section>
                     <h3 class="font-ui-label text-ui-label text-on-surface mb-4 uppercase tracking-wider">Tags</h3>
@@ -165,25 +220,44 @@
 </form>
 
 <script>
-  tinymce.init({
-    selector: '#content',
-    plugins: [
-      // Core editing features
-      'anchor', 'autolink', 'charmap', 'codesample', 'emoticons', 'link', 'lists', 'media', 'searchreplace', 'table', 'visualblocks', 'wordcount',
-      // Premium features
-      'checklist', 'mediaembed', 'casechange', 'formatpainter', 'pageembed', 'a11ychecker', 'tinymcespellchecker', 'permanentpen', 'powerpaste', 'advtable', 'advcode', 'advtemplate', 'tinymceai', 'uploadcare', 'mentions', 'tinycomments', 'tableofcontents', 'footnotes', 'mergetags', 'autocorrect', 'typography', 'inlinecss', 'markdown','importword', 'exportword', 'exportpdf'
-    ],
-    toolbar: 'undo redo | tinymceai-chat tinymceai-quickactions tinymceai-review | blocks fontfamily fontsize | bold italic underline strikethrough | link media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography uploadcare | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat',
-    tinycomments_mode: 'embedded',
-    tinycomments_author: 'Author name',
-    mergetags_list: [
-      { value: 'First.Name', title: 'First Name' },
-      { value: 'Email', title: 'Email' },
-    ],
-    tinymceai_token_provider: async () => {
-      await fetch(`https://demo.api.tiny.cloud/1/kizh28rc1pthrgkfdtn37vwmdfhbz1w5e3700s7ln08olrtq/auth/random`, { method: "POST", credentials: "include" });
-      return { token: await fetch(`https://demo.api.tiny.cloud/1/kizh28rc1pthrgkfdtn37vwmdfhbz1w5e3700s7ln08olrtq/jwt/tinymceai`, { credentials: "include" }).then(r => r.text()) };
-    },
-    uploadcare_public_key: '21bc8d28ce8b1b9b20ca',
-  });
+    tinymce.init({
+        selector: '#content',
+        plugins: [
+            // Core editing features
+            'anchor', 'autolink', 'charmap', 'codesample', 'emoticons', 'link', 'lists', 'media',
+            'searchreplace', 'table', 'visualblocks', 'wordcount',
+            // Premium features
+            'checklist', 'mediaembed', 'casechange', 'formatpainter', 'pageembed', 'a11ychecker',
+            'tinymcespellchecker', 'permanentpen', 'powerpaste', 'advtable', 'advcode', 'advtemplate',
+            'tinymceai', 'uploadcare', 'mentions', 'tinycomments', 'tableofcontents', 'footnotes',
+            'mergetags', 'autocorrect', 'typography', 'inlinecss', 'markdown', 'importword', 'exportword',
+            'exportpdf'
+        ],
+        toolbar: 'undo redo | tinymceai-chat tinymceai-quickactions tinymceai-review | blocks fontfamily fontsize | bold italic underline strikethrough | link media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography uploadcare | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat',
+        tinycomments_mode: 'embedded',
+        tinycomments_author: 'Author name',
+        mergetags_list: [{
+                value: 'First.Name',
+                title: 'First Name'
+            },
+            {
+                value: 'Email',
+                title: 'Email'
+            },
+        ],
+        tinymceai_token_provider: async () => {
+            await fetch(
+                `https://demo.api.tiny.cloud/1/kizh28rc1pthrgkfdtn37vwmdfhbz1w5e3700s7ln08olrtq/auth/random`, {
+                    method: "POST",
+                    credentials: "include"
+                });
+            return {
+                token: await fetch(
+                    `https://demo.api.tiny.cloud/1/kizh28rc1pthrgkfdtn37vwmdfhbz1w5e3700s7ln08olrtq/jwt/tinymceai`, {
+                        credentials: "include"
+                    }).then(r => r.text())
+            };
+        },
+        uploadcare_public_key: '21bc8d28ce8b1b9b20ca',
+    });
 </script>

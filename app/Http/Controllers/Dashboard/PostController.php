@@ -31,6 +31,7 @@ class PostController extends Controller
         ]);
         $user = Auth::user();
         $posts = $user->posts()
+            ->withTrashed()
             ->with('category')
             ->withCount('comments')
             ->where('status', $status)
@@ -130,9 +131,30 @@ class PostController extends Controller
     {
         $post = Post::findOrFail($id);
         $post->delete();
-        if ($post->cover_image) {
-            Storage::disk('public')->delete($post->cover_image);
-        }
+        // if ($post->cover_image) {
+        //     Storage::disk('public')->delete($post->cover_image);
+        // }
         return redirect()->route('dashboard.posts.index', ['status' => 'published']);
+    }
+
+    public function restore(string $id)
+    {
+        $post = Post::onlyTrashed()->findOrFail($id);
+        $post->restore();
+        return redirect()->route('dashboard.posts.index', ['status' => 'published']);
+    }
+
+    public function forceDelete($id)
+    {
+        $post = Post::onlyTrashed()->findOrFail($id);
+
+        if ($post->cover_image) {
+            Storage::delete($post->cover_image);
+        }
+
+        $post->forceDelete();
+
+        return redirect()->route('dashboard.posts.index')
+            ->with('success', 'Post permanently deleted.');
     }
 }
