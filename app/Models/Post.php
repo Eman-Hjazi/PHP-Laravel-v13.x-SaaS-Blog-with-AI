@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Enums\PostStatus;
 use App\Models\Scopes\OwnerScope;
+use App\Observers\PostObserver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -12,10 +14,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
-#[Fillable(['title', 'content', 'user_id', 'slug', 'status', 'cover_image', 'published_at', 'meta'])]
+#[Fillable(['title', 'content', 'status', 'cover_image', 'published_at', 'meta'])]
 
 #[ScopedBy(OwnerScope::class)]
+#[ObservedBy(PostObserver::class)]
 class Post extends Model
 {
     use SoftDeletes;
@@ -52,17 +56,28 @@ class Post extends Model
     }
 
     //way 2
-    // protected static function booted(): void
-    // {
-    //     static::addGlobalScope('owner',new OwnerScope);
-    // }
+    protected static function booted(): void
+    {
+        // static::addGlobalScope('owner',new OwnerScope);
+        // static::creating(function (Post $post) {
+        //     $post->slug = Str::slug($post->title);
+        //     $post->user_id = Auth::id();
+        // });
+
+        // static::forceDeleted(function (Post $post) {
+        //     if ($post->cover_image) {
+        //         Storage::disk('public')->delete($post->cover_image);
+        //     }
+        // });
+        // static::observe(PostObserver::class);
+    }
 
 
-    public function scopePublished(Builder $builder,$time=null): Builder
+    public function scopePublished(Builder $builder, $time = null): Builder
     {
 
         return $builder->withoutGlobalScope('owner')
-        ->where('status', PostStatus::PUBLISHED)
+            ->where('status', PostStatus::PUBLISHED)
             ->where(function ($q) use ($time) {
                 $q->whereNull('published_at')
                     ->orWhere('published_at', '<=', $time ?? now());
@@ -74,10 +89,9 @@ class Post extends Model
         return $builder->where('status', $status);
     }
 
-    public function scopeSlug(Builder $builder,String $slug): Builder
+    public function scopeSlug(Builder $builder, String $slug): Builder
     {
         return $builder->where('slug', $slug);
-
     }
 
     protected function content(): Attribute

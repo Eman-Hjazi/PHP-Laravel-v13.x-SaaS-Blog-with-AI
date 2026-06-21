@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Listeners\IncrementPostViews;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +23,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if(request()->is('dashboard/*')) {
+            Paginator::useTailwind();
+        }else{
+            Paginator::useBootstrap();
+        }
+        // Event::listen('post.viewed', IncrementPostViews::class);
     }
 }

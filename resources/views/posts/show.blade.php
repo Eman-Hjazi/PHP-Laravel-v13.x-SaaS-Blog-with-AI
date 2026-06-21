@@ -1,7 +1,7 @@
 <x-layout title="{{ $post->title }}" description="{{ Str::limit(strip_tags($post->content), 150) }}"
     image="{{ $post->cover_image_url }}">
     <main class="pt-24 pb-section-gap">
-        <article class="mx-auto article-column px-margin-mobile md:px-0">
+        <article class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
             <!-- Headline -->
             <header class="mb-12">
                 <h1 class="font-display-lg text-display-lg mb-8 text-on-surface">{{ $post->title }}</h1>
@@ -9,16 +9,19 @@
                 <div class="flex items-center justify-between py-6 border-y border-outline-variant">
                     <div class="flex items-center gap-4">
                         <img class="w-12 h-12 rounded-full grayscale"
-                            data-alt="A close-up portrait of a thoughtful writer in a minimalist studio setting. The lighting is soft and directional, creating a gentle chiaroscuro effect. The image is rendered in a premium black and white style to match the editorial and high-contrast digital quiet aesthetic."
-                            src="{{$post->thumbnail_url}}" />
+                            data-alt="A close-up portrait of a thoughtful writer in a minimalist studio setting."
+                            src="{{ $post->thumbnail_url }}" />
                         <div>
                             <div class="flex items-center gap-2">
-                                <span class="font-ui-label text-ui-label font-bold text-on-surface">{{$post->user->name}}</span>
+                                <span
+                                    class="font-ui-label text-ui-label font-bold text-on-surface">{{ $post->user->name }}</span>
                                 <span class="text-secondary-fixed-dim">•</span>
                                 <button
                                     class="text-primary font-ui-label text-ui-label font-semibold hover:underline">Follow</button>
                             </div>
-                            <p class="font-metadata text-metadata text-secondary">{{$post->created_at}} · 12 min read</p>
+                            <p class="font-metadata text-metadata text-secondary">
+                                {{ $post->created_at }} · 12 min read · {{ $post->views }} views
+                            </p>
                         </div>
                     </div>
                     <div class="flex gap-2">

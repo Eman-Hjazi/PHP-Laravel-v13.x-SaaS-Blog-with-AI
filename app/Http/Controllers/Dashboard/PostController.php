@@ -7,6 +7,7 @@ use App\Actions\SyncPostTags;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PostRequest;
 use App\Models\Post;
+use App\Models\Scopes\OwnerScope;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -30,14 +31,16 @@ class PostController extends Controller
             'archived'
         ]);
         $user = Auth::user();
-        $posts = $user->posts()
+        $posts = Post::query()
             ->withTrashed()
+            // ->withoutGlobalScope(OwnerScope::class)
             ->with('category')
             ->withCount('comments')
             ->where('status', $status)
             ->where('user_id', Auth::id()) // or $request->user()->id
             ->latest()
-            ->get();
+            ->Paginate(3)
+            ->withQueryString();
         return view('dashboard.posts.index', compact('posts', 'status_options', 'status'));
     }
 
@@ -58,8 +61,6 @@ class PostController extends Controller
     {
         $clean = $request->validated();
         $data = array_merge($clean, [
-            'user_id' => Auth::id(),
-            'slug' => str()->slug($request->title),
             'status' => 'published',
             'cover_image' => $this->fileUpload->handle('cover', 'covers'),
         ]);
@@ -147,10 +148,6 @@ class PostController extends Controller
     public function forceDelete($id)
     {
         $post = Post::onlyTrashed()->findOrFail($id);
-
-        if ($post->cover_image) {
-            Storage::delete($post->cover_image);
-        }
 
         $post->forceDelete();
 
