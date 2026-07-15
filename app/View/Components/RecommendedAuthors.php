@@ -2,47 +2,30 @@
 
 namespace App\View\Components;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\Component;
 
 class RecommendedAuthors extends Component
 {
-    public array $authors=[];
-    public array $data=[
-        [
-            'name' => 'John Doe',
-            'avatar' => 'https://randomuser.me/api/portraits/men/4.jpg',
-            'username' => '@johndoe'
-        ],
-        [
-            'name' => 'Jane Smith',
-            'avatar' => 'https://randomuser.me/api/portraits/women/5.jpg',
-            'username' => '@janesmith'
-        ],
-        [
-            'name' => 'Alice Johnson',
-            'avatar' => 'https://randomuser.me/api/portraits/women/1.jpg',
-            'username' => '@alicejohnson'
-        ],
-        [
-            'name' => 'Bob Brown',
-            'avatar' => 'https://randomuser.me/api/portraits/men/2.jpg',
-            'username' => '@bobbrown'
-        ],
-        [
-            'name' => 'Charlie Davis',
-            'avatar' => 'https://randomuser.me/api/portraits/men/3.jpg',
-            'username' => '@charliedavis'
-        ]
-    ];
+    public $authors;
+
 
     /**
      * Create a new component instance.
      */
-    public function __construct(public $title="Follow our Authors", public $count=3)
+    public function __construct(public $title = "Follow our Authors", public $count = 3)
     {
-        $this->authors = array_slice($this->data, 0, $count);
+        $this->authors=User::query()
+            ->where('id', '!=', auth()->id()) // استثناء المستخدم الحالي [2]
+            // إضافة استعلام فرعي: هل المستخدم الحالي يتابع هذا المؤلف؟
+            ->withExists(['followers' => function ($query) {
+                $query->where('follower_id', auth()->id()); // شرط الربط مع المستخدم الحالي [3]
+            }])
+            ->limit(5)
+            ->get();
     }
 
     /**

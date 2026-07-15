@@ -25,7 +25,7 @@ class PostController extends Controller
         ->slug($slug)
         ->firstOrFail();
         //event('post.viewed', $post);
-        event(new PostViewed($post));
+        broadcast(new PostViewed($post))->toOthers();
 
         return view('posts.show', [
             'post' => $post,
