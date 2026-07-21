@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\PostRequest;
 use App\Models\Post;
 use App\Models\Scopes\OwnerScope;
+use App\Services\PostService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -57,25 +58,16 @@ class PostController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(PostRequest $request)
+    public function store(PostRequest $request, PostService $postService)
     {
-        $clean = $request->validated();
-        $data = array_merge($clean, [
-            'status' => 'published',
-            'cover_image' => $this->fileUpload->handle('cover', 'covers'),
-        ]);
-        DB::beginTransaction();
         try {
-
-            $post = Post::create($data);
-            //create tags and associated with post
-            $this->syncPostTags->handle($post, $clean['tags'] ?? '');
-            DB::commit();
+            $postService->create($request);
         } catch (\Throwable $e) {
-            DB::rollBack();
-            return back()->withErrors(['error' => 'Failed to create post: ' . $e->getMessage()]);
+            return back()->withInput()->withErrors(['error' => 'Failed to create post: ' . $e->getMessage()]);
         }
-        return redirect()->route('dashboard.posts.index')->with('status', 'New post created successfully');
+        return redirect()
+            ->route('dashboard.posts.index')
+            ->with('status', 'New post created successfully');
     }
 
     /**
@@ -101,25 +93,11 @@ class PostController extends Controller
      */
     public function update(PostRequest $request, Post $post)
     {
-        $oldImage = $post->cover_image;
-
-        $clean = $request->validated();
-
-        if ($request->hasFile('cover')) {
-            $clean['cover_image'] = $this->fileUpload->handle('cover', 'covers');
-        }
-
         try {
-            DB::transaction(function () use ($post, $clean) {
-                $post->update($clean);
-                $this->syncPostTags->handle($post, $clean['tags'] ?? '');
-            });
+            $post->update($request->validated());
+            $this->syncPostTags->execute($post, $request->input('tags', []));
         } catch (\Throwable $e) {
-            return back()->withErrors(['error' => 'Failed to update post: ' . $e->getMessage()]);
-        }
-
-        if ($request->hasFile('cover') && $oldImage) {
-            Storage::disk('public')->delete($oldImage);
+            return back()->withInput()->withErrors(['error' => 'Failed to update post: ' . $e->getMessage()]);
         }
 
         return redirect()->route('dashboard.posts.index', ['status' => $post->status]);

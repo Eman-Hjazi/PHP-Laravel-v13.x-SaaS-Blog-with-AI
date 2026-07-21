@@ -3,11 +3,15 @@
 namespace App\Models;
 
 use App\Enums\PostStatus;
+use App\Http\Resources\PostResource;
 use App\Models\Scopes\OwnerScope;
 use App\Observers\PostObserver;
+use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
+use Illuminate\Database\Eloquent\Attributes\UseResource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +25,9 @@ use Illuminate\Support\Str;
 
 #[ScopedBy(OwnerScope::class)]
 #[ObservedBy(PostObserver::class)]
+#[Hidden(['status','deleted_at'])]
+#[Appends(['publish_time','thumbnail_url','read_time'])]
+#[UseResource(PostResource::class)]
 class Post extends Model
 {
     use SoftDeletes;
@@ -129,5 +136,12 @@ class Post extends Model
         return new Attribute(
             get: fn() => $this->published_at ?? $this->created_at
         );
+    }
+
+    public function readTime(): Attribute
+    {
+        return (new Attribute(
+            get: fn() => ceil(str_word_count(strip_tags($this->content)) / 200)
+        ))->shouldCache();
     }
 }

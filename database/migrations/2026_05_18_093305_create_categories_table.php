@@ -17,10 +17,9 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->text('description')->nullable();
             $table->foreignId('parent_id')->nullable()->constrained('categories', 'id')->cascadeOnDelete()->cascadeOnUpdate();
+            $table->softDeletes();
             $table->timestamps();
         });
-
-
     }
 
     /**
@@ -30,7 +29,5 @@ return new class extends Migration
     {
 
         Schema::dropIfExists('categories');
-
-
     }
 };

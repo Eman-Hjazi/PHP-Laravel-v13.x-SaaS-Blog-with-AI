@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Listeners\IncrementPostViews;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
@@ -29,5 +30,7 @@ class AppServiceProvider extends ServiceProvider
             Paginator::useBootstrap();
         }
         // Event::listen('post.viewed', IncrementPostViews::class);
+
+        JsonResource::withoutWrapping();
     }
 }

@@ -11,13 +11,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable,HasApiTokens;
 
     /**
      * Get the attributes that should be cast.
@@ -59,4 +62,14 @@ class User extends Authenticatable
     public function receiveBroadcastNotificationsOn(){
         return 'App.Models.User.'. $this->id;
     }
+
+    //avater_url ?
+    public function avatarUrl(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+
+       return $this->avatar ? asset('storage/' . $this->avatar) : asset('images/avatars/user-01.jpg');
+    });
+}
 }
